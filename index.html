@@ -120,6 +120,10 @@
     </div>
 
     <div class="stats-bar">
+        <div style="margin: 10px;">
+    <button onclick="exportData()">Download Data</button>
+    <input type="file" id="importFile" onchange="importData(event)">
+</div>
         <div class="stats-item">Total Expected: <span id="totalFee" style="color: #3b82f6;">₹0</span></div> | 
         <div class="stats-item">Total Paid: <span id="totalPaid" style="color: #10b981;">₹0</span></div> | 
         <div class="stats-item">Total Cash: <span id="totalCash" style="color: #854d0e;">₹0</span></div> | 
@@ -416,3 +420,24 @@
 
 </body>
 </html>
+function exportData() {
+        let data = localStorage.getItem('monthlyFeeRecords');
+        if (!data) { alert("സേവ് ചെയ്ത ഡാറ്റയൊന്നുമില്ല!"); return; }
+        let blob = new Blob([data], {type: "application/json"});
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a');
+        a.href = url;
+        a.download = "imam_gazali_fee_data.json";
+        a.click();
+    }
+
+    function importData(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            localStorage.setItem('monthlyFeeRecords', e.target.result);
+            location.reload(); 
+        };
+        reader.readAsText(file);
+    }

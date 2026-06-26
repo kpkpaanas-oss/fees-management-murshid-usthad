@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ഇമാം ഗസ്സാലി അക്കാദമി - ഫീസ് മാനേജർ</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 10px; text-align: center; }
+        .container { max-width: 1050px; width: 100%; margin: 0 auto; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
+        
+        .logo-container { margin-bottom: 10px; margin-top: 10px; }
+        .academy-logo { width: 140px; height: auto; max-width: 100%; object-fit: contain; }
+
+        h1 { color: #1e3a8a; margin-top: 10px; margin-bottom: 5px; font-size: 22px; }
+        h2 { color: #555; font-size: 15px; margin-top: 0; margin-bottom: 15px; }
+        
+        .usthad-info {
+            background-color: #eff6ff; border: 1px dashed #2563eb; padding: 8px 15px;
+            border-radius: 6px; font-size: 15px; font-weight: bold; color: #1e40af;
+            display: inline-block; margin-bottom: 15px;
+        }
+
+        .month-selector-container { margin-bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .month-select {
+            padding: 10px 20px; font-size: 16px; font-weight: bold; color: white;
+            background-color: #1e3a8a; border: none; border-radius: 6px; cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .report-btn {
+            padding: 10px 20px; font-size: 15px; font-weight: bold; color: white;
+            background-color: #dc2626; border: none; border-radius: 6px; cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 5px;
+        }
+        .report-btn:hover { background-color: #b91c1c; }
+
+        .stats-bar { 
+            background-color: #f1f5f9; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e1; 
+            font-size: 14px; font-weight: bold; color: #1e293b; margin-bottom: 25px;
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+        }
+        .stats-item { padding: 2px 5px; white-space: nowrap; }
+
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; font-size: 14px; }
+        th { background-color: #1e3a8a; color: white; white-space: nowrap; }
+        tr:hover { background-color: #f9fafb; }
+        
+        .fee-input { width: 75px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; text-align: center; font-weight: bold; }
+        .pay-mode-select { padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; font-weight: bold; background-color: #fff; cursor: pointer; }
+        .date-input { padding: 5px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; font-weight: 500; }
+
+        .mode-cash { color: #854d0e; }
+        .mode-gpay { color: #2563eb; }
+
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .status-full { background-color: #d1fae5; color: #065f46; }
+        .status-partial { background-color: #fef3c7; color: #92400e; }
+        .status-none { background-color: #fee2e2; color: #991b1b; }
+        
+        .receipt-btn { background-color: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .receipt-btn:hover { background-color: #1d4ed8; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal-content { background-color: white; padding: 25px; border-radius: 12px; width: 350px; text-align: left; box-shadow: 0 5px 20px rgba(0,0,0,0.3); border: 2px solid #1e3a8a; position: relative; }
+        .close-modal { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #666; font-weight: bold; }
+        
+        .receipt-title { font-size: 18px; font-weight: bold; text-align: center; color: #1e3a8a; margin-bottom: 2px; }
+        .receipt-subtitle { font-size: 12px; text-align: center; color: #555; margin-bottom: 15px; border-bottom: 2px dashed #ddd; padding-bottom: 8px; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #333; }
+        .receipt-divider { border-top: 1px dashed #ddd; margin: 10px 0; }
+        .receipt-status-box { text-align: center; margin-top: 15px; padding: 8px; font-weight: bold; border-radius: 6px; font-size: 15px; }
+        .print-btn { background-color: #1e3a8a; color: white; width: 100%; padding: 10px; border: none; border-radius: 6px; margin-top: 15px; font-weight: bold; cursor: pointer; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .month-selector-container, th:last-child, td:last-child, .receipt-btn { display: none !important; }
+            .fee-input, .pay-mode-select, .date-input { border: none; background: transparent; appearance: none; -webkit-appearance: none; font-weight: bold; }
+            table { min-width: 100% !important; }
+            th { background-color: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainDashboard">
+    <div class="logo-container">
+        <img src="c:\Users\USER\Pictures\edits\logo.png.jpeg" alt="ഇമാം ഗസ്സാലി അക്കാദമി ലോഗോ" class="academy-logo" onerror="this.src='https://placehold.co/140x140?text=Imam+Gazali+Academy'">
+    </div>
+
+    <h1>ഇമാം ഗസ്സാലി അക്കാദമി, മുക്കൂട്</h1>
+    <h2>ഓട്ടോ ഫീസ് മാനേജ്‌മെന്റ് ഡാഷ്‌ബോർഡ്</h2>
+
+    <div class="usthad-info">
+        ഉസ്താദ്: മുർഷിദ് സഖാഫി
+    </div>
+
+    <div class="month-selector-container">
+        <label for="monthSelect" style="font-weight: bold; color: #1e3a8a;">മാസം തിരഞ്ഞെടുക്കുക:</label>
+        <select id="monthSelect" class="month-select" onchange="changeMonth(this.value)">
+            <option value="June">June (ജൂൺ)</option>
+            <option value="July">July (ജൂലൈ)</option>
+            <option value="August">August (ഓഗസ്റ്റ്)</option>
+            <option value="September">September (സെപ്റ്റംബർ)</option>
+            <option value="October">October (ഒക്ടോബർ)</option>
+            <option value="November">November (നവംബർ)</option>
+            <option value="December">December (ഡിസംബർ)</option>
+            <option value="January">January (ജനുവരി)</option>
+            <option value="February">February (ഫെബ്രുവരി)</option>
+            <option value="March">March (മാർച്ച്)</option>
+        </select>
+        
+        <button class="report-btn" onclick="printFullReport()">📊 Download Full Report (PDF)</button>
+    </div>
+
+    <div style="font-weight: bold; margin-bottom: 10px; color: #1e40af; font-size: 16px;">
+        ഫീസ് വിവരങ്ങൾ - <span id="currentMonthLabel">June</span>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stats-item">Total Expected: <span id="totalFee" style="color: #3b82f6;">₹0</span></div> | 
+        <div class="stats-item">Total Paid: <span id="totalPaid" style="color: #10b981;">₹0</span></div> | 
+        <div class="stats-item">Total Cash: <span id="totalCash" style="color: #854d0e;">₹0</span></div> | 
+        <div class="stats-item">Total G-Pay: <span id="totalGpay" style="color: #2563eb;">₹0</span></div> | 
+        <div class="stats-item">Total Balance: <span id="totalPending" style="color: #ef4444;">₹0</span></div>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>റോൾ നമ്പർ</th>
+                    <th>വിദ്യാർത്ഥിയുടെ പേര്</th>
+                    <th>ആകെ ഫീസ്</th>
+                    <th>അടച്ച തുക (₹)</th>
+                    <th>Payment Mode</th>
+                    <th>തീയതി (Date)</th>
+                    <th>ബാക്കി തുക</th>
+                    <th>സ്റ്റാറ്റസ്</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="receiptModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeReceipt()">&times;</span>
+        <div class="receipt-title">ഇമാം ഗസ്സാലി അക്കാദമി</div>
+        <div class="receipt-subtitle">മുക്കൂട് | ഫീസ് രസീത്</div>
+        
+        <div class="receipt-row"><span>മാസം:</span> <strong id="rMonth">June</strong></div>
+        <div class="receipt-row"><span>ഉസ്താദ്:</span> <strong>സഅദ് സഖാഫി</strong></div>
+        <div class="receipt-divider"></div>
+        
+        <div class="receipt-row"><span>റോൾ നമ്പർ:</span> <span id="rId">0</span></div>
+        <div class="receipt-row"><span>വിദ്യാർത്ഥി:</span> <strong id="rName">Name</strong></div>
+        <div class="receipt-divider"></div>
+        
+        <div class="receipt-row"><span>ആകെ ഫീസ്:</span> <span>₹<span id="rTotal">0</span></span></div>
+        <div class="receipt-row"><span>അടച്ച തുക:</span> <strong style="color: #10b981;">₹<span id="rPaid">0</span></strong></div>
+        <div class="receipt-row"><span>Payment Mode:</span> <span id="rMode" style="font-weight: bold;">Cash</span></div>
+        <div class="receipt-row"><span>അടച്ച തീയതി:</span> <span id="rDate">-</span></div>
+        <div class="receipt-row"><span>ബാക്കി തുക:</span> <strong style="color: #ef4444;">₹<span id="rBalance">0</span></strong></div>
+        
+        <div id="rStatusBox" class="receipt-status-box">PAID</div>
+        
+        <button class="print-btn" onclick="window.print()">Print Receipt</button>
+    </div>
+</div>
+
+<script>
+    const defaultStudents = [
+        { id: 1, name: "Arafath", totalFee: 700 },
+        { id: 2, name: "sinan", totalFee: 700 },
+        { id: 3, name: "shihab", totalFee: 700 },
+        { id: 4, name: "shammas", totalFee: 700 },
+        { id: 5, name: "anwer", totalFee: 700 },
+        { id: 6, name: "thameem", totalFee: 700 },
+        { id: 7, name: "Rufaid", totalFee: 700 },
+        { id: 8, name: "juraij", totalFee: 700 },
+        { id: 9, name: "raihan", totalFee: 700 },
+        { id: 10, name: "rabeeh", totalFee: 700 },
+    ];
+
+    let currentMonth = "June";
+    
+    localStorage.setItem('feeMasterList', JSON.stringify(defaultStudents));
+    let studentMasterList = defaultStudents;
+    
+    let monthlyData = JSON.parse(localStorage.getItem('monthlyFeeRecords')) || {};
+    const tableBody = document.getElementById('studentTable');
+
+    function getTodayDateString() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        let mm = today.getMonth() + 1;
+        let dd = today.getDate();
+        if (dd < 10) dd = '0' + dd;
+        if (mm < 10) mm = '0' + mm;
+        return yyyy + '-' + mm + '-' + dd;
+    }
+
+    function initMonthlyRecords() {
+        if (!monthlyData[currentMonth]) {
+            monthlyData[currentMonth] = {};
+        }
+        studentMasterList.forEach(student => {
+            if (monthlyData[currentMonth][student.id] === undefined) {
+                monthlyData[currentMonth][student.id] = { paidAmount: 0, payMode: "Cash", payDate: "" };
+            }
+        });
+    }
+
+    function updateDashboard() {
+        initMonthlyRecords();
+        document.getElementById('currentMonthLabel').innerText = currentMonth;
+
+        let grandTotal = 0;
+        let grandPaid = 0;
+        let grandPending = 0;
+        let grandCash = 0;
+        let grandGpay = 0;
+
+        tableBody.innerHTML = "";
+
+        studentMasterList.forEach((student, index) => {
+            let record = monthlyData[currentMonth][student.id] || { paidAmount: 0, payMode: "Cash", payDate: "" };
+            let paidAmount = record.paidAmount;
+            let payMode = record.payMode;
+            let payDate = record.payDate || "";
+
+            let balance = student.totalFee - paidAmount;
+            grandTotal += student.totalFee;
+            grandPaid += paidAmount;
+            grandPending += balance;
+
+            if (payMode === "Cash") { grandCash += paidAmount; } 
+            else if (payMode === "G-Pay") { grandGpay += paidAmount; }
+
+            let statusHTML = '';
+            if (paidAmount === student.totalFee) {
+                statusHTML = '<span class="status-badge status-full">Paid</span>';
+            } else if (paidAmount > 0) {
+                statusHTML = '<span class="status-badge status-partial">Partial</span>';
+            } else {
+                statusHTML = '<span class="status-badge status-none">Pending</span>';
+            }
+
+            let isCashSelected = payMode === "Cash" ? "selected" : "";
+            let isGpaySelected = payMode === "G-Pay" ? "selected" : "";
+
+            let row = `<tr>
+                <td>${student.id}</td>
+                <td><strong>${student.name}</strong></td>
+                <td>₹${student.totalFee}</td>
+                <td>
+                    <input type="number" class="fee-input" min="0" max="${student.totalFee}" value="${paidAmount}" 
+                           onfocus="clearOnFocus(this)" 
+                           onblur="resetOnBlur(this, ${student.id})"
+                           oninput="updateAmount(${index}, ${student.id}, this.value)">
+                </td>
+                <td>
+                    <select class="pay-mode-select ${payMode === 'G-Pay' ? 'mode-gpay' : 'mode-cash'}" onchange="updateMode(${student.id}, this.value)">
+                        <option value="Cash" ${isCashSelected}>💵 Cash</option>
+                        <option value="G-Pay" ${isGpaySelected}>📱 G-Pay</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="date" class="date-input" value="${payDate}" onchange="updateDate(${student.id}, this.value)">
+                </td>
+                <td style="color: ${balance > 0 ? '#ef4444' : '#10b981'}; font-weight: bold;">₹${balance}</td>
+                <td>${statusHTML}</td>
+                <td>
+                    <button class="receipt-btn" onclick="generateReceipt(${student.id}, '${student.name}', ${student.totalFee})">Receipt</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        document.getElementById('totalFee').innerText = "₹" + grandTotal;
+        document.getElementById('totalPaid').innerText = "₹" + grandPaid;
+        document.getElementById('totalCash').innerText = "₹" + grandCash;
+        document.getElementById('totalGpay').innerText = "₹" + grandGpay;
+        document.getElementById('totalPending').innerText = "₹" + grandPending;
+    }
+
+    function changeMonth(selectedMonth) {
+        currentMonth = selectedMonth;
+        updateDashboard();
+    }
+
+    // ക്ലിക്ക് ചെയ്യുമ്പോൾ '0' ഉണ്ടെങ്കിൽ അത് തനിയെ ക്ലിയർ ചെയ്യാനുള്ള ഫങ്ഷൻ
+    function clearOnFocus(inputElement) {
+        if (inputElement.value == "0") {
+            inputElement.value = "";
+        }
+    }
+
+    // ബോക്സിന് വെളിയിൽ ക്ലിക്ക് ചെയ്യുമ്പോൾ വാല്യൂ ഇല്ലെങ്കിൽ അത് തിരിച്ച് '0' ആക്കാനുള്ള ഫങ്ഷൻ
+    function resetOnBlur(inputElement, studentId) {
+        if (inputElement.value === "") {
+            inputElement.value = "0";
+            monthlyData[currentMonth][studentId].paidAmount = 0;
+            monthlyData[currentMonth][studentId].payDate = "";
+            saveData();
+            updateDashboard();
+        }
+    }
+
+    function updateAmount(index, studentId, value) {
+        if (value === "") return; // ടൈപ്പ് ചെയ്യുന്നതിനിടയിൽ ബ്ലാങ്ക് ആയാൽ തൽക്കാലം സ്കിപ്പ് ചെയ്യും
+        
+        let amount = parseInt(value) || 0;
+        let maxFee = studentMasterList[index].totalFee;
+        if (amount > maxFee) { amount = maxFee; }
+        
+        monthlyData[currentMonth][studentId].paidAmount = amount;
+        
+        if (amount > 0 && !monthlyData[currentMonth][studentId].payDate) {
+            monthlyData[currentMonth][studentId].payDate = getTodayDateString();
+        } else if (amount === 0) {
+            monthlyData[currentMonth][studentId].payDate = "";
+        }
+        
+        saveData();
+        // ഡാഷ്‌ബോർഡ് ലൈവ് ആയി അപ്ഡേറ്റ് ചെയ്യും പക്ഷേ ഫോക്കസ് നഷ്ടപ്പെടില്ല
+        let record = monthlyData[currentMonth][studentId];
+        let balance = maxFee - amount;
+        
+        // ടോട്ടൽ കാൽക്കുലേഷൻസ് മാത്രം ബാക്ക്ഗ്രൗണ്ടിൽ അപ്ഡേറ്റ് ചെയ്യുക
+        recalculateTotals();
+    }
+
+    function recalculateTotals() {
+        let grandPaid = 0;
+        let grandPending = 0;
+        let grandCash = 0;
+        let grandGpay = 0;
+
+        studentMasterList.forEach(student => {
+            let record = monthlyData[currentMonth][student.id] || { paidAmount: 0, payMode: "Cash" };
+            let paidAmount = record.paidAmount;
+            let balance = student.totalFee - paidAmount;
+
+            grandPaid += paidAmount;
+            grandPending += balance;
+
+            if (record.payMode === "Cash") { grandCash += paidAmount; } 
+            else if (record.payMode === "G-Pay") { grandGpay += paidAmount; }
+        });
+
+        document.getElementById('totalPaid').innerText = "₹" + grandPaid;
+        document.getElementById('totalCash').innerText = "₹" + grandCash;
+        document.getElementById('totalGpay').innerText = "₹" + grandGpay;
+        document.getElementById('totalPending').innerText = "₹" + grandPending;
+    }
+
+    function updateMode(studentId, mode) {
+        monthlyData[currentMonth][studentId].payMode = mode;
+        saveData();
+        updateDashboard();
+    }
+
+    function updateDate(studentId, dateValue) {
+        monthlyData[currentMonth][studentId].payDate = dateValue;
+        saveData();
+    }
+
+    function printFullReport() {
+        window.print();
+    }
+
+    function generateReceipt(studentId, studentName, totalFee) {
+        let record = monthlyData[currentMonth][studentId] || { paidAmount: 0, payMode: "Cash", payDate: "" };
+        let balance = totalFee - record.paidAmount;
+        
+        document.getElementById('rMonth').innerText = currentMonth;
+        document.getElementById('rId').innerText = studentId;
+        document.getElementById('rName').innerText = studentName;
+        document.getElementById('rTotal').innerText = totalFee;
+        document.getElementById('rPaid').innerText = record.paidAmount;
+        document.getElementById('rMode').innerText = record.payMode === "Cash" ? "💵 Cash" : "📱 G-Pay";
+        document.getElementById('rDate').innerText = record.payDate || "രേഖപ്പെടുത്തിയിട്ടില്ല";
+        document.getElementById('rBalance').innerText = balance;
+        
+        let statusBox = document.getElementById('rStatusBox');
+        if (record.paidAmount === totalFee) {
+            statusBox.innerText = "STATUS: FULLY PAID (ഫീസ് പൂർണ്ണമായി അടച്ചു)";
+            statusBox.style.backgroundColor = "#d1fae5"; statusBox.style.color = "#065f46";
+        } else if (record.paidAmount > 0) {
+            statusBox.innerText = "STATUS: PARTIALLY PAID (പകുതി അടച്ചു)";
+            statusBox.style.backgroundColor = "#fef3c7"; statusBox.style.color = "#92400e";
+        } else {
+            statusBox.innerText = "STATUS: PENDING (ഫീസ് അടയ്ക്കാനുണ്ട്)";
+            statusBox.style.backgroundColor = "#fee2e2"; statusBox.style.color = "#991b1b";
+        }
+        
+        document.getElementById('receiptModal').style.display = "flex";
+    }
+
+    function closeReceipt() {
+        document.getElementById('receiptModal').style.display = "none";
+    }
+
+    function saveData() {
+        localStorage.setItem('monthlyFeeRecords', JSON.stringify(monthlyData));
+    }
+
+    updateDashboard();
+</script>
+
+</body>
+</html>
